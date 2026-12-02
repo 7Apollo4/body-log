@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Body log</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d1a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Body log">
+<style>
+:root{--bg:#eef3f4;--ink:#14232b;--sub:#4d6670;--card:#fff;--line:#cfdadd;--gold:#c98a00;--teal:#148f82;--body:#d5e0e3;--mus:#b9cbd0;--onc:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a21;--ink:#e8f0ee;--sub:#93aab2;--card:#15262f;--line:#274049;--gold:#f4b83c;--teal:#3cc9b8;--body:#1f3641;--mus:#2d4854;--onc:#0d1a21}}
+:root[data-theme="dark"]{--bg:#0d1a21;--ink:#e8f0ee;--sub:#93aab2;--card:#15262f;--line:#274049;--gold:#f4b83c;--teal:#3cc9b8;--body:#1f3641;--mus:#2d4854;--onc:#0d1a21}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.02em}
+h2{font-size:18px;margin:26px 0 10px}
+p{margin:0}.sub{color:var(--sub);font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.day{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 0;font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day b{font-size:17px}.day.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.day.done{background:var(--gold);color:var(--onc);border-color:var(--gold)}
+.day.rest{background:var(--teal);color:var(--onc);border-color:var(--teal)}
+.day.today span{text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--teal);border-color:var(--teal);color:var(--onc)}
+.btn{border:0;background:var(--gold);color:var(--onc);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;width:100%}
+.btn.ok{background:var(--teal)}
+.sug{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:8px;font:inherit;cursor:pointer}
+.sug small{display:block;color:var(--sub)}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tabs .chip{padding:5px 12px;font-size:13px}
+svg{display:block;width:100%;max-width:380px;margin:0 auto}
+.tag{display:inline-block;border-radius:8px;padding:2px 9px;font-size:13px;margin:2px 4px 2px 0;color:var(--onc)}
+.g{background:var(--gold)}.t{background:var(--teal)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:11px 2px;font:inherit;cursor:pointer}
+.row.sel{background:var(--bg)}.row small{display:block;color:var(--sub);font-size:13px}
+.tick{min-width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--sub)}
+.tick.y{background:var(--teal);border-color:var(--teal);color:var(--onc)}
+.lg{font-size:13px;color:var(--sub);text-align:center;margin-top:6px}
+svg.ill{max-width:320px;margin:0 auto 10px}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--teal)}.bar i.hi{background:var(--gold)}
+.step{display:flex;gap:8px}.step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.fd{padding:12px 0;border-bottom:1px solid var(--line)}
+.in{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 12px;font:inherit;font-size:14px;width:120px}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.ill g{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.ill .pr{stroke:var(--sub);stroke-width:3}.ill .fl{stroke:var(--line);stroke-width:2;fill:none}
+.ill .a{animation:fa 2.6s ease-in-out infinite}.ill .b{animation:fb 2.6s ease-in-out infinite}
+@keyframes fa{0%,40%{opacity:1}55%,90%{opacity:0}100%{opacity:1}}
+@keyframes fb{0%,40%{opacity:0}55%,90%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ill .a,.ill .b{animation:none}.ill .b{opacity:.35}}
+</style></head><body><div id="app"></div>
+<script>
+const M={chest:"Chest",pelvic:"Pelvic floor",shoulders:"Front shoulders",biceps:"Biceps",forearms:"Forearms",abs:"Abs",obliques:"Obliques",quads:"Quads",calves:"Calves",traps:"Upper back",rear:"Rear shoulders",lats:"Lats",triceps:"Triceps",lower:"Lower back",glutes:"Glutes",hams:"Hamstrings"};
+const E=[
+["pushup","Push-up","Push",2,["chest"],["shoulders","triceps","abs"],"Pushes your body away from the floor. Chest and front shoulders do most of the work, triceps finish the movement, and abs keep your body in one straight line."],
+["pike","Pike push-up","Push",3,["shoulders"],["triceps","traps"],"Hips high, head lowering toward the floor. It loads the shoulders like an overhead press."],
+["chair","Chair dip","Push",2,["triceps"],["chest","shoulders"],"Lower yourself off a sturdy chair edge and press back up. Triceps lead, the chest and shoulders help."],
+["pushhold","Push-up hold (halfway down)","Push",1,["chest"],["triceps","shoulders","abs"],"An isometric: you hold still instead of moving. Builds strength at the hardest point of a push-up."],
+["pullup","Pull-up","Pull",3,["lats"],["biceps","traps","forearms"],"Pulls your chin over a bar. The lats (big muscles down your back) lead, the biceps and forearms help, and the upper back squeezes your shoulder blades together."],
+["chinup","Chin-up","Pull",3,["biceps","lats"],["forearms","traps"],"Palms facing you shifts more of the work onto the biceps while the lats still pull."],
+["row","Inverted row","Pull",2,["lats","traps"],["biceps","rear","forearms"],"Hang under a very sturdy bar or table and pull your chest up. Works the back and rear shoulders that balance all the pushing."],
+["hang","Dead hang","Pull",1,["forearms"],["lats","rear"],"Just hang from a bar. Builds grip and shoulder stability."],
+["squat","Bodyweight squat","Legs",2,["quads","glutes"],["hams","calves","lower"],"Sit down and stand up. The biggest leg exercise: thighs and glutes drive it while the lower back stays braced."],
+["lunge","Reverse lunge","Legs",2,["quads","glutes"],["hams","calves"],"Step back and lower. Works each leg on its own and challenges balance."],
+["bridge","Glute bridge","Legs",1,["glutes"],["hams","lower"],"Lie on your back and lift your hips. Wakes up the glutes that desk and standing days switch off."],
+["calf","Calf raise","Legs",1,["calves"],[],"Rise onto your toes. Strong calves protect your ankles and help with walking and dancing."],
+["wallsit","Wall sit","Legs",2,["quads"],["glutes","calves"],"Back on a wall, thighs level with the floor, hold. An isometric leg builder you can do anywhere."],
+["hinge","Single-leg hip hinge","Legs",2,["hams","glutes"],["lower"],"Tip forward on one leg with the other reaching back. Strengthens the back of the legs and trains balance."],
+["plank","Plank","Core",1,["abs"],["obliques","lower","shoulders"],"Hold a straight line on forearms and toes. Teaches your whole core to brace."],
+["sideplank","Side plank","Core",2,["obliques"],["abs","glutes","shoulders"],"Hold your body straight on one forearm. Builds the side-of-waist muscles that stabilise your spine."],
+["deadbug","Dead bug","Core",1,["abs"],["obliques"],"On your back, lower opposite arm and leg while your lower back stays flat. Gentle core control."],
+["superman","Superman hold","Core",1,["lower"],["glutes","rear"],"Lie face down and lift arms and legs. Strengthens the muscles along your spine."],
+["hollow","Hollow hold","Core",3,["abs"],["obliques"],"On your back, arms and legs lifted, lower back pressed down. A hard abs isometric."],
+["walk","Brisk walk","Move",1,["calves","glutes"],["quads","hams"],"Keeps legs and heart working and helps recovery between harder days."],
+["dance","Dance or tango practice","Move",1,["calves","glutes","quads"],["abs","obliques"],"Balance, posture and footwork. Counts as real training for legs and core."]
+].map(a=>({id:a[0],n:a[1],g:a[2],lv:a[3],p:a[4],s:a[5],why:a[6]}));
+const mk=a=>({id:a[0],n:a[1],g:a[2],lv:a[3],p:a[4],s:a[5],why:a[6]});
+E.push(mk(["bulg","Bulgarian split squat","Legs",3,["quads","glutes"],["hams","calves"],"Back foot on a chair, lower the front leg. Each leg works alone, so it is far harder than a normal squat."]),mk(["nordic","Nordic curl","Legs",3,["hams"],["glutes","calves"],"Kneel with your feet anchored under something heavy, then lower your body forward slowly using your hamstrings. Very tough, so start with a small range."]));
+const bar='<path d="M44 24H156"/>',chair='<path d="M26 72H60M30 72V108M56 72V108"/>',chair2='<path d="M34 80H62M38 80V108M58 80V108"/>',rowp='<path d="M66 62H100M70 62V108M96 62V108"/>',wall='<path d="M62 8V108"/>';
+const META={pushup:["Chest","PU","PD","","Loads chest, shoulders and triceps at once, and you can make it harder by raising your feet."],pike:["Shoulders","PA","PB","","The best no-equipment shoulder press. Put your feet on a chair to make it harder."],chair:["Arms","CD","CE",chair],pushhold:["Chest","PD","PD"],pullup:["Back","HG","PT",bar,"The best bodyweight back builder. It also trains your biceps and grip."],chinup:["Arms","HG","PT",bar,"The best bodyweight biceps builder, with the lats helping."],row:["Back","RA","RB",rowp],hang:["Arms","HG","HG",bar],squat:["Legs","S","SQ"],lunge:["Legs","S","LU"],bridge:["Glutes","BL","BU"],calf:["Calves & movement","S","CU","","Calves respond to many slow reps. Try one leg at a time."],wallsit:["Legs","S","WS",wall],hinge:["Glutes","S","HI","","Trains glutes and hamstrings under a long stretch, the same way heavy deadlifts do."],plank:["Core","PL","PL"],sideplank:["Core","SP","SP"],deadbug:["Core","DA","DB"],superman:["Back","SA","SB"],hollow:["Core","HA","HB","","Hard to cheat, and it builds the abs and bracing you need for other exercises."],walk:["Calves & movement","W1","W2"],dance:["Calves & movement","D1","D2"],bulg:["Legs","LA","LB",chair2,"The hardest leg exercise without weights, because one leg does most of the work."],nordic:["Legs","NA","NB","","One of the most effective hamstring exercises, and it helps protect them."]};
+E.push(mk(["kegel","Pelvic floor squeeze","Pelvic floor",1,["pelvic"],["abs"],"Lie on your back with knees bent. Squeeze and lift as if you were holding in wee and wind. Hold for 6 to 8 seconds (start with 3 if that is all you can do), breathing normally, then relax fully for the same time. Aim for 8 to 12 squeezes, 1 to 3 times a day. Keep your thighs, buttocks and tummy relaxed."]),mk(["tilt","Pelvic tilt","Pelvic floor",1,["abs"],["pelvic","lower"],"Lie on your back with knees bent. Gently flatten your lower back into the floor by tilting your pelvis, then release. A gentle way to wake up the deep core and pelvic floor."]),mk(["belly","Deep belly breathing","Pelvic floor",1,["pelvic"],["abs"],"Breathe into your belly and let your pelvic floor relax down as you breathe in, then gently lift and draw in as you breathe out. Learning to relax these muscles matters as much as squeezing them."]),mk(["birddog","Bird dog","Core",1,["abs","lower"],["glutes","shoulders","pelvic"],"On hands and knees, reach one arm and the opposite leg out while keeping your hips level. Trains the deep core and the muscles that steady your spine and pelvis."]),mk(["deepsq","Deep squat hold","Legs",1,["glutes","quads"],["pelvic","hams"],"Sink into a comfortable deep squat and hold, gripping something steady if you need to. Opens the hips and lets the pelvic floor relax and lengthen."]));
+Object.assign(META,{kegel:["Pelvic floor","BL","BL"],tilt:["Pelvic floor","BL","TL"],belly:["Pelvic floor","BL","BL"],birddog:["Core","BD","BE"],deepsq:["Legs","DS","DS"]});
+E.forEach(e=>{const m=META[e.id];e.g=m[0];e.A=m[1];e.B=m[2];e.pr=m[3]||"";e.top=m[4]||""});
+const X=Object.fromEntries(E.map(e=>[e.id,e]));
+const P={S:[100,16,100,30,100,62,102,46,102,60,100,85,100,106],SQ:[104,36,98,50,86,78,112,52,126,54,118,78,102,106],LU:[92,28,92,42,92,72,100,56,94,66,120,78,120,106,'<path d="M92 72L70 100L48 106"/>'],HI:[138,56,128,58,100,60,130,72,130,88,100,84,100,106,'<path d="M100 60L72 60L56 62"/>'],CU:[100,10,100,24,100,56,102,40,102,54,100,80,106,106],PU:[50,52,64,58,111,82,64,82,64,106,134,94,158,106],PD:[54,84,66,88,112,97,84,98,64,106,135,101,158,106],PA:[62,72,68,62,108,34,62,84,56,106,124,70,142,106],PB:[60,92,68,80,108,36,84,94,56,106,124,70,142,106],CD:[68,38,66,52,76,86,62,62,58,72,104,86,104,106],CE:[68,60,66,76,76,100,50,80,58,72,104,92,104,106],HG:[103,34,100,46,100,78,100,36,98,24,102,94,92,106],PT:[102,20,100,32,100,64,88,40,98,24,102,82,92,94],RA:[82,96,92,90,118,98,88,76,84,62,138,102,158,106],RB:[80,76,90,70,116,88,100,76,84,62,136,98,156,106],WS:[76,36,72,50,72,80,84,64,98,68,100,80,100,106],BL:[36,99,50,99,100,99,66,101,84,101,124,70,138,104],BU:[36,99,50,99,92,68,66,101,84,101,124,70,138,104],DA:[36,99,50,99,86,99,50,82,50,64,86,66,116,66],DB:[36,99,50,99,86,99,32,92,18,100,112,94,136,102],HA:[36,100,50,100,86,100,32,96,18,98,114,100,142,100],HB:[44,84,56,90,92,100,48,78,38,70,122,94,150,86],SA:[104,99,90,99,60,99,112,99,130,99,36,99,14,99],SB:[106,86,90,92,60,100,114,82,132,78,36,92,14,86],PL:[50,66,64,72,108,89,64,102,84,104,130,97,152,106],SP:[52,66,70,72,110,89,70,102,92,104,132,98,152,106,'<path d="M70 72L70 38"/>'],NA:[100,22,100,36,100,66,112,44,124,44,100,100,68,104],NB:[167,64,155,68,129,83,163,88,172,104,100,100,68,104],LA:[92,26,92,40,92,70,100,54,94,64,120,76,120,106,'<path d="M92 70L72 78L52 80"/>'],LB:[92,40,92,54,92,84,100,68,94,78,122,86,122,106,'<path d="M92 84L72 90L52 80"/>'],W1:[100,16,100,30,100,62,90,48,84,60,112,84,120,106,'<path d="M100 62L92 84L84 106"/>'],W2:[100,16,100,30,100,62,110,48,116,60,88,84,80,106,'<path d="M100 62L108 84L116 106"/>'],D1:[100,16,100,30,100,62,86,38,70,44,96,85,92,106,'<path d="M100 30L116 38L130 44"/>'],D2:[100,10,100,24,100,56,86,32,70,38,100,80,106,106,'<path d="M100 24L116 32L130 38"/>']};
+Object.assign(P,{TL:[36,99,50,99,98,92,66,101,84,101,124,70,138,104],BD:[50,62,64,66,110,66,64,86,64,106,110,92,88,106],BE:[40,62,64,66,110,66,44,64,26,66,136,68,162,70,'<path d="M64 66V106M110 66V92L88 106"/>'],DS:[102,42,98,56,90,94,112,76,124,82,122,88,102,106]});
+const fig=(q,c)=>{const [hx,hy,sx,sy,px,py,ex,ey,wx,wy,kx,ky,fx,fy,x]=q;return `<g class="${c}"><circle cx="${hx}" cy="${hy}" r="7"/><path d="M${sx} ${sy}L${px} ${py}L${kx} ${ky}L${fx} ${fy}M${sx} ${sy}L${ex} ${ey}L${wx} ${wy}"/>${x||""}</g>`};
+const ill=id=>{const e=X[id],still=e.A===e.B;return `<svg class="ill" viewBox="0 0 200 112" role="img" aria-label="${e.n} illustration"><path class="fl" d="M6 108H194"/>${e.pr?`<g class="pr">${e.pr}</g>`:""}${fig(P[e.A],still?"":"a")}${still?"":fig(P[e.B],"b")}</svg>`};
+const G={f:[["shoulders",62,90,13,12],["chest",84,104,19,14],["biceps",47,128,8,19],["forearms",40,172,7,23],["abs",100,145,11,27,1],["obliques",77,148,8,24],["quads",85,240,13,44],["calves",85,322,9,32],["pelvic",100,198,9,6,1]],b:[["traps",100,84,24,13,1],["rear",62,90,13,12],["lats",79,122,13,26],["triceps",47,128,8,19],["forearms",40,172,7,23],["lower",100,168,12,14,1],["glutes",86,200,15,14],["hams",85,258,13,38],["calves",85,322,9,32],["pelvic",100,198,9,6,1]]};
+const BACK=["traps","rear","lats","triceps","lower","glutes","hams"],FRONT=["shoulders","chest","biceps","abs","obliques","quads"];
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const now=new Date(),today=ds(now);
+const mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+const days=[0,1,2,3,4,5,6].map(i=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return x});
+const dn=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let PR=rd("bl_profiles","null")||[{id:"p1",name:"Me"}],AC=rd("bl_active","null")||"p1";
+if(!PR.some(p=>p.id===AC))AC=PR[0].id;
+const pk=s=>AC==="p1"?({log:"bodylog1",food:"bodylog1food"}[s]||"bl_p1_"+s):"bl_"+AC+"_"+s;
+let log=[],GO=[],RD=[];
+function loadP(){log=rd(pk("log"),"[]");FL=rd(pk("food"),"[]");GO=rd(pk("goals"),"[]");RD=rd(pk("rest"),"[]")}
+const save=()=>wr(pk("log"),log);
+const FOODS=[["red","Red meat meal","palm-sized serve of beef, lamb or pork",3,"Heart, gut","Guidelines cap lean red meat at about 455 g cooked a week, roughly 3 to 4 meals. Eating more is linked to bowel cancer and heart disease. It is also a good source of iron, zinc, B12 and protein."],["proc","Processed meat","bacon, sausages, ham, salami",1,"Gut","Cancer Council advises avoiding these. Treat 1 as a ceiling, not a target."],["sweet","Ice cream or dessert","one serve",3,"Blood sugar, teeth, weight","Roughly 15 to 20 g of added sugar a serve. WHO suggests staying under about 50 g a day, and 25 g if you can."],["drink","Sugary drink","can of soft drink or juice",1,"Blood sugar, teeth, weight","One can can hold up to 40 g of sugar, more than a whole day’s ideal."],["fried","Fried or fast food meal","",1,"Heart, weight","Often high in saturated fat, salt and calories."],["snack","Chips, biscuits or lollies","a small packet",3,"Weight, teeth","Plenty of calories with little nutrition."]];
+let FL=[];
+const fsave=()=>wr(pk("food"),FL);
+function fchg(id,v){if(v>0)FL.push({d:S.day,id});else for(let i=FL.length-1;i>=0;i--)if(FL[i].id===id&&FL[i].d===S.day){FL.splice(i,1);break}fsave()}
+function food(){const o=[];let h=`<h2>Food check</h2><div class="card"><p class="sub">Add each treat you have on the day you picked at the top. Limits are per week.</p>`;
+FOODS.forEach(([id,n,u,lim,area,txt])=>{const w=FL.filter(l=>l.id===id&&inWeek(l)).length,t=FL.filter(l=>l.id===id&&l.d===S.day).length;if(w>=lim)o.push(area);
+h+=`<div class="fd"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${n}</b><small class="sub" style="display:block">${u?u+" · ":""}${w} of ${lim} this week${t?", "+t+" today":""}${w>lim?" · over by "+(w-lim):w===lim?" · at your limit":" · "+(lim-w)+" left"}</small></span><span class="step"><button data-a="fm" data-id="${id}" aria-label="Remove one">−</button><button data-a="fa" data-id="${id}" aria-label="Add one">+</button></span></div><div class="bar"><i class="${w>=lim?"hi":""}" style="width:${Math.min(100,w/lim*100)}%"></i></div><p class="sub" style="margin-top:6px;font-size:13px">${txt}</p></div>`});
+const pr=[...new Set(o.join(", ").split(", ").filter(Boolean))];
+return h+`<p style="margin-top:12px">${pr.length?"<b>Under pressure this week:</b> "+pr.join(", ")+".":"Nothing at its limit yet this week."}</p><p class="lg" style="text-align:left">Red and processed meat limits come from Australian guidelines and Cancer Council. Sugar advice follows WHO. The limits for fried food, snacks, sweets and drinks are my rules of thumb, not official numbers.</p></div>`}
+const GOALS=[["pelvic","Pelvic floor strength",5,"Short daily sessions work best: squeeze, hold, then fully relax. If you can’t feel a clear squeeze, have pain or leaks, or the muscles feel too tight, a pelvic health physio or the National Continence Helpline (1800 33 00 66) can help.",["kegel","belly","tilt","bridge","birddog","deepsq"]],["muscle","Build muscle",4,"Hard sets of the top-pick exercises with rest days in between.",["pushup","pike","pullup","chinup","row","bulg","nordic","hinge"]],["core","Core and back health",3,"A strong core and back protects your spine in everyday life.",["plank","sideplank","deadbug","birddog","superman","hollow"]],["hips","Hips and posture",3,"Frees up tight hips and strengthens the muscles that hold you upright.",["deepsq","hinge","bridge","hang","tilt","birddog"]],["age","Healthy ageing",3,"Balance, leg strength and regular movement help you stay capable for life.",["squat","lunge","calf","hinge","walk","dance"]]];
+const goalIds=()=>new Set(GOALS.filter(g=>GO.includes(g[0])).flatMap(g=>g[4]));
+function goalsUI(){let h=`<h2>Goals</h2><div class="card"><p class="sub">Pick what you are working toward. Suggestions lean towards these, and each goal counts the days you trained it this week.</p><div class="chips">`;
+GOALS.forEach(g=>h+=`<button class="chip${GO.includes(g[0])?" on":""}" data-a="go" data-id="${g[0]}">${g[1]}</button>`);h+="</div>";
+GOALS.filter(g=>GO.includes(g[0])).forEach(g=>{const d=new Set(log.filter(l=>inWeek(l)&&g[4].includes(l.id)).map(l=>l.d)).size;
+h+=`<div class="fd"><b>${g[1]}</b><small class="sub" style="display:block">${d} of ${g[2]} days this week</small><div class="bar"><i class="${d>=g[2]?"":"hi"}" style="width:${Math.min(100,d/g[2]*100)}%"></i></div><p class="sub" style="margin-top:6px;font-size:13px">${g[3]}</p><div class="chips" style="margin:8px 0 0">${g[4].map(i=>`<button class="chip" data-a="sel" data-id="${i}">${X[i].n}</button>`).join("")}</div></div>`});
+return h+"</div>"}
+function pSwitch(id){AC=id;wr("bl_active",AC);loadP();S.sel=null;S.sug=[];S.adding=false}
+function pAdd(){const el=document.getElementById("pn"),n=el?el.value.trim():"";S.adding=false;if(!n)return;const id="p"+Date.now().toString(36);PR.push({id,name:n});wr("bl_profiles",PR);pSwitch(id)}
+function goalTog(id){const i=GO.indexOf(id);if(i>=0)GO.splice(i,1);else GO.push(id);wr(pk("goals"),GO)}
+function histUI(){const P3=[["w","This week"],["m","This month"],["y","This year"]],w=wk(S.per),per=l=>S.per==="m"?l.d.slice(0,7)===today.slice(0,7):S.per==="y"?l.d.slice(0,4)===today.slice(0,4):inWeek(l),ls=log.filter(per),days=new Set(ls.map(l=>l.d)).size,rest=RD.filter(d=>per({d})&&!ls.some(l=>l.d===d)).length,mx=Math.max(...Object.values(w),1),rows=Object.keys(M).map(m=>[m,w[m]||0]).sort((a,b)=>b[1]-a[1]);
+let h=`<div class="chips" style="margin:10px 0 6px">${P3.map(([k,t])=>`<button class="chip${S.per===k?" on":""}" data-a="pe" data-v="${k}">${t}</button>`).join("")}</div><p class="sub" style="text-align:center">${days} days trained · ${rest} rest days · ${ls.length} exercises logged</p><p class="lg">Brighter gold means worked more. Main muscles count 1 point, helpers half.</p>`;
+h+=rows.map(([m,v])=>`<div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px"><span style="width:110px">${M[m]}</span><div class="bar" style="flex:1;margin:0"><i style="width:${v/mx*100}%"></i></div><span class="sub" style="width:28px;text-align:right">${v}</span></div>`).join("");
+return h+`<p class="lg">The week resets every Monday. Month and year keep adding up.</p>`}
+function restTog(){const i=RD.indexOf(S.day);if(i>=0)RD.splice(i,1);else RD.push(S.day);wr(pk("rest"),RD)}
+const keyFor=(id,k)=>id==="p1"?({log:"bodylog1",food:"bodylog1food"}[k]||"bl_p1_"+k):"bl_"+id+"_"+k;
+async function saveFile(name,text){try{if(window.claude&&claude.use){const d=await claude.use("downloads");if(d){await d.save({filename:name,data:text});return}}}catch(e){}
+const b=new Blob([text],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function backup(){const o={v:1,saved:today,profiles:PR,active:AC,data:{}};PR.forEach(p=>{o.data[p.id]={};["log","food","goals","rest"].forEach(k=>o.data[p.id][k]=rd(keyFor(p.id,k),"[]"))});
+try{await saveFile("body-log-backup-"+today+".json",JSON.stringify(o));wr("bl_lastbk",today);S.msg="Backup saved."}catch(e){S.msg="The backup was not saved."}render()}
+function restore(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.profiles)||!o.profiles.length||!o.data)throw 0;
+o.profiles.forEach(p=>{const d=o.data[p.id]||{};["log","food","goals","rest"].forEach(k=>wr(keyFor(p.id,k),d[k]||[]))});
+PR=o.profiles;AC=PR.some(p=>p.id===o.active)?o.active:PR[0].id;wr("bl_profiles",PR);wr("bl_active",AC);loadP();S.sel=null;S.sug=[];S.msg="Backup loaded."}catch(e){S.msg="That file is not a Body log backup."}render()};r.readAsText(f)}
+function backupUI(){const m=S.msg;S.msg="";const lb=rd("bl_lastbk","null");
+return `<h2>Backup</h2><div class="card"><p class="sub">Your history lives on this phone. Save a backup file now and then, so you can restore it if the app data is cleared or you move to a new phone or address. Loading a backup replaces what is on this phone.</p><p class="sub" style="margin:8px 0">Last backup: ${lb||"never"}</p>${m?`<p style="margin:8px 0"><b>${m}</b></p>`:""}<button class="btn" data-a="bk">Save backup</button><label class="btn ok" style="display:block;text-align:center;margin-top:8px;cursor:pointer">Load backup<input type="file" id="bf" accept="application/json,.json" hidden></label></div>`}
+let S={per:"w",day:today,sel:null,view:"f",mode:"ex",energy:2,focus:"Anything",sug:[]};
+const inWeek=l=>l.d>=ds(days[0])&&l.d<=ds(days[6]);
+function wk(p="w"){const w={};log.filter(p==="m"?l=>l.d.slice(0,7)===today.slice(0,7):p==="y"?l=>l.d.slice(0,4)===today.slice(0,4):inWeek).forEach(l=>{const e=X[l.id];if(!e)return;e.p.forEach(m=>w[m]=(w[m]||0)+1);e.s.forEach(m=>w[m]=(w[m]||0)+.5)});return w}
+const isDone=(d,id)=>log.some(l=>l.d===d&&l.id===id);
+function toggle(id){const i=log.findIndex(l=>l.d===S.day&&l.id===id);if(i>=0)log.splice(i,1);else log.push({d:S.day,id});save()}
+function pick(id){S.sel=id;S.mode="ex";const e=X[id],all=e.p.concat(e.s);const b=all.filter(m=>BACK.includes(m)).length,f=all.filter(m=>FRONT.includes(m)).length;if(b>f)S.view="b";else if(f>b)S.view="f"}
+function suggest(){const w=wk(),max=S.energy,F={Upper:["Shoulders","Chest","Back","Arms"],Lower:["Glutes","Legs","Calves & movement"],Core:["Core","Pelvic floor"]}[S.focus];
+const c=E.filter(e=>e.lv<=max&&(F?F.includes(e.g):true)).map(e=>{let sc=Math.random()*.5+(goalIds().has(e.id)?1.5:0);e.p.forEach(m=>sc+=3-Math.min(3,w[m]||0));e.s.forEach(m=>sc+=.5*(3-Math.min(3,w[m]||0)));return{e,sc}}).sort((a,b)=>b.sc-a.sc).slice(0,3);
+S.sug=c.map(({e})=>{const m=e.p.slice().sort((a,b)=>(w[a]||0)-(w[b]||0))[0];return{id:e.id,r:(w[m]||0)?"Keeps your week balanced":M[m]+" hasn’t been worked this week"}})}
+function bodySvg(){const w=wk(S.per),e=S.sel&&X[S.sel];
+const fill=m=>{if(S.mode==="wk"){const v=w[m];return v?`fill="var(--gold)" opacity="${(.25+.75*v/Math.max(...Object.values(w),1)).toFixed(2)}"`:`fill="var(--mus)"`}
+if(e){if(e.p.includes(m))return`fill="var(--gold)"`;if(e.s.includes(m))return`fill="var(--teal)"`}return`fill="var(--mus)"`};
+let s=`<svg viewBox="0 0 360 372" role="img" aria-label="${S.view==="f"?"Front":"Back"} view of the body"><g transform="translate(80 0)"><g fill="var(--body)"><circle cx="100" cy="36" r="18"/><rect x="92" y="48" width="16" height="26" rx="6"/><path d="M72 72Q100 62 128 72L120 150Q118 175 128 200H72Q82 175 80 150Z"/><rect x="34" y="76" width="26" height="136" rx="12"/><rect x="140" y="76" width="26" height="136" rx="12"/><rect x="71" y="196" width="28" height="172" rx="13"/><rect x="101" y="196" width="28" height="172" rx="13"/></g>`;
+let L="";const RF=["chest","abs","forearms","pelvic","calves"],RB=["traps","lats","lower","glutes","hams","calves"];G[S.view].forEach(([m,x,y,rx,ry,one])=>{const f=fill(m);s+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${f}/>`;if(!one)s+=`<ellipse cx="${200-x}" cy="${y}" rx="${rx}" ry="${ry}" ${f}/>`;
+const act=S.mode==="wk"?!!w[m]:!!(e&&(e.p.includes(m)||e.s.includes(m))),rt=(S.view==="f"?RF:RB).includes(m),col=act?(S.mode==="wk"||e.p.includes(m)?"var(--gold)":"var(--teal)"):"var(--line)",ex=rt?(one?x:200-x)+rx+80:x-rx+80;
+L+=`<path d="M${ex} ${y}H${rt?270:92}" stroke="${col}" stroke-width="1.5" fill="none"/><text x="${rt?358:2}" y="${y+3}" text-anchor="${rt?"end":"start"}" font-size="10" ${act?'font-weight="700" fill="var(--ink)"':'fill="var(--sub)"'}>${M[m]}</text>`});
+return s+"</g>"+L+"</svg>"}
+function render(){const w=wk(),e=S.sel&&X[S.sel],dl=S.day,dayName=dn[days.findIndex(d=>ds(d)===dl)];
+let h=`<div class="chips" style="margin:0 0 8px">${PR.map(p=>`<button class="chip${p.id===AC?" on":""}" data-a="pf" data-id="${p.id}">${p.name.replace(/[&<]/g,c=>c==="&"?"&amp;":"&lt;")}</button>`).join("")}${S.adding?`<input id="pn" class="in" maxlength="20" placeholder="Name" aria-label="Profile name"><button class="chip" data-a="ps">Save</button>`:`<button class="chip" data-a="pa">+ Profile</button>`}</div><h1>Body log</h1><p class="sub">Tap a day, then tick off what you did.</p><div class="week">`;
+days.forEach((d,i)=>{const k=ds(d),n=log.filter(l=>l.d===k).length;h+=`<button class="day${n?" done":RD.includes(k)?" rest":""}${k===dl?" on":""}${k===today?" today":""}" data-a="day" data-d="${k}"><span>${dn[i]}</span><b>${d.getDate()}</b></button>`});
+h+=`</div><button class="chip${RD.includes(dl)?" on":""}" style="margin-top:10px;width:100%" data-a="rest">${RD.includes(dl)?"Rest day for "+dayName+" ✓ Tap to undo":"Mark "+dayName+" as a rest day"}</button><h2>How do you feel today?</h2><div class="card"><p class="sub">Energy</p><div class="chips">`;
+[[3,"Fresh"],[2,"Steady"],[1,"Tired"]].forEach(([v,t])=>h+=`<button class="chip${S.energy===v?" on":""}" data-a="en" data-v="${v}">${t}</button>`);
+h+=`</div><p class="sub">Focus</p><div class="chips">`;
+["Anything","Upper","Lower","Core"].forEach(t=>h+=`<button class="chip${S.focus===t?" on":""}" data-a="fo" data-v="${t}">${t==="Upper"?"Upper body":t==="Lower"?"Legs":t}</button>`);
+h+=`</div><button class="btn" data-a="sug">Suggest workouts</button>`;
+S.sug.forEach(s=>{const x=X[s.id];h+=`<button class="sug" data-a="sel" data-id="${s.id}"><b>${x.n}</b><small>${s.r}</small></button>`});
+h+=`</div>${goalsUI()}<h2>Muscle map</h2><div class="card"><div class="tabs"><button class="chip${S.view==="f"?" on":""}" data-a="vw" data-v="f">Front</button><button class="chip${S.view==="b"?" on":""}" data-a="vw" data-v="b">Back</button><button class="chip${S.mode==="ex"?" on":""}" data-a="md" data-v="ex">Exercise</button><button class="chip${S.mode==="wk"?" on":""}" data-a="md" data-v="wk">Worked</button></div>${bodySvg()}`;
+if(S.mode==="wk")h+=histUI();
+else if(e){h+=`<div style="margin-top:10px">${ill(e.id)}<b>${e.n}${e.top?" ★":""}</b><p class="sub" style="margin:4px 0 8px">${e.why}</p>${e.p.map(m=>`<span class="tag g">${M[m]}</span>`).join("")}${e.s.map(m=>`<span class="tag t">${M[m]}</span>`).join("")}${e.top?`<p class="sub" style="margin:6px 0"><b>Top pick:</b> ${e.top}</p>`:""}<p class="lg" style="text-align:left">Gold is the main muscle. Teal muscles help.</p><button class="btn${isDone(dl,e.id)?" ok":""}" style="margin-top:10px" data-a="done" data-id="${e.id}">${isDone(dl,e.id)?"Done for "+dayName+". Tap to undo":"Mark done for "+dayName}</button></div>`}
+else h+=`<p class="lg">Tap an exercise below to see which muscles it works and why.</p>`;
+h+=`</div>${food()}<h2>All exercises, top to bottom</h2><p class="sub">★ marks my pick for the most effective exercise in each body part. Tap one to see it move.</p>`;
+["Shoulders","Chest","Back","Arms","Core","Pelvic floor","Glutes","Legs","Calves & movement"].forEach(g=>{h+=`<p class="sub" style="margin-top:14px"><b>${g}</b></p>`;E.filter(x=>x.g===g).sort((a,b)=>!!b.top-!!a.top).forEach(x=>{const n=log.filter(l=>l.id===x.id&&inWeek(l)).length;h+=`<button class="row${S.sel===x.id?" sel":""}" data-a="sel" data-id="${x.id}"><span>${x.n}${x.top?" ★":""}<small>${x.p.map(m=>M[m]).join(", ")}${n?" · "+n+"× this week":""}</small></span><span class="tick${isDone(dl,x.id)?" y":""}">${isDone(dl,x.id)?"✓":""}</span></button>`})});
+h+=backupUI();
+if(S.pop){const p=X[S.pop];h+=`<div class="pop" data-a="cl"><div class="sheet" data-a="nop" role="dialog" aria-modal="true" aria-label="${p.n}">${ill(p.id)}<b style="font-size:18px">${p.n}${p.top?" ★":""}</b><p class="sub" style="margin:4px 0 8px">${p.why}</p>${p.top?`<p class="sub" style="margin:6px 0"><b>Top pick:</b> ${p.top}</p>`:""}${p.p.map(m=>`<span class="tag g">${M[m]}</span>`).join("")}${p.s.map(m=>`<span class="tag t">${M[m]}</span>`).join("")}<button class="btn${isDone(dl,p.id)?" ok":""}" style="margin-top:12px" data-a="done" data-id="${p.id}">${isDone(dl,p.id)?"Done for "+dayName+". Tap to undo":"Mark done for "+dayName}</button><button class="chip" style="margin-top:8px;width:100%" data-a="cl">Close</button></div></div>`}
+document.getElementById("app").innerHTML=h}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
+if(a==="nop")return;if(a==="day")S.day=b.dataset.d;else if(a==="en")S.energy=+v;else if(a==="fo")S.focus=v;else if(a==="sug")suggest();else if(a==="vw")S.view=v;else if(a==="md")S.mode=v;else if(a==="sel"){pick(id);S.pop=id}else if(a==="cl")S.pop=null;else if(a==="done")toggle(id);else if(a==="fa")fchg(id,1);else if(a==="fm")fchg(id,-1);else if(a==="pf")pSwitch(id);else if(a==="pa")S.adding=true;else if(a==="ps")pAdd();else if(a==="go")goalTog(id);else if(a==="pe")S.per=v;else if(a==="rest")restTog();else if(a==="bk")backup();
+const y=window.scrollY;render();window.scrollTo(0,y)});
+loadP();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.pop){S.pop=null;render()}});
+render();
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="bf"&&t.files&&t.files[0]){restore(t.files[0]);t.value=""}});
+if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist()}catch(e){}}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script></body></html>
